@@ -1,0 +1,44 @@
+/* API de Google fonts */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;700&family=Lato:wght@400;700;900&family=Press+Start+2P&family=VT323&family=Pacifico&display=swap');
+@import "tailwindcss";
+
+/* Tipos de fuentes */
+/*Escribir en "className" de cada elemento el nombre de la fuente a utilizar (e.g font-poppins o font-inter) */
+/*classNames para las fuentes*/
+body {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+.font-h1h2 { font-family: 'Poppins', sans-serif; }
+.font-h3, .font-boton { font-family: 'Inter', sans-serif; }
+.font-parra { font-family: 'Lato', sans-serif; }
+:root {
+  /* Primary */
+  --primary-50: #F5F5FF;
+  --primary-100: #EAE8FF;
+  --primary-200: #DEDCFF;
+  --primary-600: #908EA5;
+  --primary-900: #41414B;
+
+  /* Secondary*/
+  --secondary-100: #C8C5FF;
+  --secondary-300: #8580FF;
+  --secondary-500: #433BFF;
+  --secondary-700: #2B26A5;
+  --secondary-900: #14114B;
+
+  /* Neutrals */
+  --neutral-50: #F9FAFB;
+  --neutral-900: #010104;
+  --neutral-light: #FBFBFE;
+  --neutral-gray: #6B7280;
+}
+/*
+style={{
+            color: '#433BFF',
+            WebkitTextStroke: '1px #6B7280',
+            display: 'inline-block',
+            padding: '0.5rem'
+          }}
+*/
