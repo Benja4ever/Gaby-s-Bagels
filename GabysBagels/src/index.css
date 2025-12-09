@@ -1,44 +1,114 @@
-/* API de Google fonts */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;700&family=Lato:wght@400;700;900&family=Press+Start+2P&family=VT323&family=Pacifico&display=swap');
+/* ==== IMPORTACIONES DE FUENTES DE GOOGLE (Poppins y Ruda) ==== */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;900&family=Ruda:wght@400;500;700&display=swap');
+
 @import "tailwindcss";
 
-/* Tipos de fuentes */
-/*Escribir en "className" de cada elemento el nombre de la fuente a utilizar (e.g font-poppins o font-inter) */
-/*classNames para las fuentes*/
-body {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-.font-h1h2 { font-family: 'Poppins', sans-serif; }
-.font-h3, .font-boton { font-family: 'Inter', sans-serif; }
-.font-parra { font-family: 'Lato', sans-serif; }
-:root {
-  /* Primary */
-  --primary-50: #F5F5FF;
-  --primary-100: #EAE8FF;
-  --primary-200: #DEDCFF;
-  --primary-600: #908EA5;
-  --primary-900: #41414B;
 
-  /* Secondary*/
-  --secondary-100: #C8C5FF;
-  --secondary-300: #8580FF;
-  --secondary-500: #433BFF;
-  --secondary-700: #2B26A5;
-  --secondary-900: #14114B;
+/* ==== 1. IMPORTACIÓN DE FUENTE LOCAL (SOFIA PRO) ==== */
+/* Se debe especificar la ruta relativa a este index.css */
 
-  /* Neutrals */
-  --neutral-50: #F9FAFB;
-  --neutral-900: #010104;
-  --neutral-light: #FBFBFE;
-  --neutral-gray: #6B7280;
+@font-face {
+    font-family: 'Sofia Pro';
+    src: url('./componentes/fonts/sofia-pro/SofiaPro-Bold.woff2') format('woff2'),
+         url('./componentes/fonts/sofia-pro/SofiaPro-Bold.woff') format('woff');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
 }
-/*
-style={{
-            color: '#433BFF',
-            WebkitTextStroke: '1px #6B7280',
-            display: 'inline-block',
-            padding: '0.5rem'
-          }}
-*/
+
+@font-face {
+    font-family: 'Sofia Pro';
+    src: url('./componentes/fonts/sofia-pro/SofiaPro-Black.woff2') format('woff2'),
+         url('./componentes/fonts/sofia-pro/SofiaPro-Black.woff') format('woff');
+    font-weight: 900; /* Asumiendo que el peso 900 es el Black */
+    font-style: normal;
+    font-display: swap;
+}
+
+
+/* ==== RESET BÁSICO ==== */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; padding: 0; }
+
+
+/* ==== FONDO Y TEXTO GLOBAL ==== */
+@layer base {
+    html, body {
+        /* Usamos Ruda como fallback sans-serif por ser la fuente para párrafos */
+        background-color: #F4EFE4; /* bg-neutral-1 */
+        color: #050316; /* text-neutral-3 */
+        font-family: 'Ruda', system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+}
+
+/* ==== FUENTES PERSONALIZADAS (Para referencia, aunque se usará la jerarquía) ==== */
+.font-h1h2 { font-family: "Sofia Pro", sans-serif; }
+.font-h3   { font-family: "Poppins", sans-serif; }
+.font-h4, .font-parra { font-family: "Ruda", sans-serif; }
+.font-boton { font-family: "Ruda", sans-serif; }
+
+
+/* ==== UTILIDADES DE COLOR (Sintaxis corregida a valores directos) ==== */
+/* NOTA: Lo ideal es extender el theme de Tailwind, pero para CSS puro: */
+.bg-primary-1   { background-color: #C66E4E; }
+.bg-secondary-1 { background-color: #366140; }
+.bg-secondary-2 { background-color: #4B4E54; }
+.bg-secondary-3 { background-color: #F2E5AA; }
+.bg-neutral-1   { background-color: #F4EFE4; }
+.bg-neutral-2   { background-color: #FFFFFF; }
+.bg-neutral-3   { background-color: #050316; }
+
+.text-primary-1   { color: #C66E4E; }
+.text-secondary-1 { color: #366140; }
+.text-secondary-2 { color: #4B4E54; }
+.text-secondary-3 { color: #F2E5AA; }
+.text-neutral-1   { color: #F4EFE4; }
+.text-neutral-2   { color: #FFFFFF; }
+.text-neutral-3   { color: #050316; }
+
+/* ==== JERARQUÍA TIPOGRÁFICA (Fuentes Actualizadas) ==== */
+.titulo1 {
+    font-family: "Sofia Pro", sans-serif;
+    font-weight: 900; /* Asumiendo que quieres el peso más grueso para H1 */
+    font-size: 3.5rem; 
+    line-height: 1.2;
+}
+.titulo2 {
+    font-family: "Sofia Pro", sans-serif;
+    font-weight: 700;
+    font-size: 2rem; 
+    line-height: 1.25;
+}
+.titulo3 {
+    font-family: "Ruda", sans-serif; /* Nueva Fuente: Poppins */
+    font-weight: 500;
+    font-size: 1.25rem; 
+    line-height: 1.3;
+}
+.titulo4 {
+    font-family: "Ruda", sans-serif; /* Nueva Fuente: Ruda */
+    font-weight: 600;
+    font-size: 1rem; 
+    line-height: 1.4;
+}
+.parrafo {
+    font-family: "Ruda", sans-serif; /* Nueva Fuente: Ruda */
+    font-weight: 400;
+    font-size: 1rem; 
+    line-height: 1.7;
+}
+
+/* === ADAPTACIONES RESPONSIVAS === */
+@media (max-width: 768px) {
+    .titulo1 { font-size: 2rem;  } 
+    .titulo2 { font-size: 1.5rem; } 
+    .titulo3 { font-size: 1.125rem; } 
+    .titulo4 { font-size: 0.9375rem; } 
+    .parrafo { font-size: 0.9375rem; } 
+}
+
+/* Anclaje suave y offset para navbar sticky */
+html { scroll-behavior: smooth; }
+.anchor-section { scroll-margin-top: 96px; }
