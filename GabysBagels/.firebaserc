@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "default": "gabysbagels-f8a64",
+    "production": "gaby-s-bagels"
+  },
+  "targets": {},
+  "etags": {}
+}

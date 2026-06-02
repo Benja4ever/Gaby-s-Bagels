@@ -1,22 +1,14 @@
-
 import LayoutWrapper from "../../componentes/Layout/layoutWrapper";
-import Logeo from "../Register/Section/Logueo";
-
-
-
+import Login from "./Section/Login";
 
 const Register = () => {
-    return (
-        <LayoutWrapper>
-        
-            {/*Sección principal*/}
-            <div>
-                <Logeo/>
-            </div>
-        
-        </LayoutWrapper>
-    )
-}
+  return (
+    <LayoutWrapper>
+      <div className="flex items-center justify-center min-h-[70vh] px-4 py-12">
+        <Login />
+      </div>
+    </LayoutWrapper>
+  );
+};
+
 export default Register;
-
-

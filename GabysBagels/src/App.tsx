@@ -9,11 +9,11 @@ function App() {
   return (
     <HelmetProvider>
       <Routes>
+        {/* Panel admin: debe ir ANTES del catch-all para que /admin no quede en blanco */}
+        {AdminRoutes}
+
         {/* Rutas públicas y de usuario (con Nav + Footer) */}
         <Route path="/*" element={<ClientRoutes />} />
-
-        {/* Rutas del panel de administración */}
-        {AdminRoutes}
       </Routes>
     </HelmetProvider>
   );

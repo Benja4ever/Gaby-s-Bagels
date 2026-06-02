@@ -27,7 +27,7 @@ const Button1 = ({ children = "Botón 1", className = "", ...props }: Props) => 
 
         /* Interacciones */
         transition-all duration-300 ease-out
-        hover:bg-[#C66E4E] hover:text-[#FFFFFF] hover:-translate-y-[2px]
+        hover:bg-[#ab4138] hover:text-[#FFFFFF] hover:-translate-y-[2px]
         active:translate-y-0 active:scale-95
 
         /* Accesibilidad y compatibilidad */

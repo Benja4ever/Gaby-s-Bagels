@@ -3,7 +3,7 @@ import LoginForm from "./login";
 
 const Logueo = () => {
   return (
-    <section className="w-full min-h-screen flex justify-center items-center bg-neutral-3">
+    <section className="w-full min-h-screen flex justify-center items-center bg-neutral-1">
       <div className="w-[80%] max-w-6xl flex flex-col md:flex-row rounded-xl overflow-hidden">
         
         {/* Lado izquierdo: Imagen */}

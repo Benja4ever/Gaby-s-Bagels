@@ -15,7 +15,7 @@ const Button2 = ({ children = "Botón Principal", className = "", ...props }: Pr
         rounded-[10px]
 
         /* Colores base con códigos */
-        bg-[#C66E4E]
+        bg-[#ab4138]
         text-[#FFFFFF]
         border border-[#4B4E54]
 

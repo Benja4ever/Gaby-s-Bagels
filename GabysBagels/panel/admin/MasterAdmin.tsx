@@ -13,8 +13,8 @@ const MasterAdmin = () => {
         <aside className="w-[250px] bg-blue-900 text-white">
           <SidebarAdmin />
         </aside>
-        <main className="flex-1 w-full bg-[#D8E0EE] flex flex-col">
-          <div className="h-10 bg-[#B8BBC0] mb-4"></div>
+        <main className="flex-1 w-full bg-neutral-1 flex flex-col">
+          <div className="h-10 bg-secondary-2 mb-4"></div>
           <div className="flex-1 max-w-full bg-white p-4 shadow rounded mx-4">
             <Outlet />
           </div>

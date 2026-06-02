@@ -52,7 +52,7 @@ body { margin: 0; padding: 0; }
 
 /* ==== UTILIDADES DE COLOR (Sintaxis corregida a valores directos) ==== */
 /* NOTA: Lo ideal es extender el theme de Tailwind, pero para CSS puro: */
-.bg-primary-1   { background-color: #C66E4E; }
+.bg-primary-1   { background-color: #ab4138; }
 .bg-secondary-1 { background-color: #366140; }
 .bg-secondary-2 { background-color: #4B4E54; }
 .bg-secondary-3 { background-color: #F2E5AA; }
@@ -60,7 +60,7 @@ body { margin: 0; padding: 0; }
 .bg-neutral-2   { background-color: #FFFFFF; }
 .bg-neutral-3   { background-color: #050316; }
 
-.text-primary-1   { color: #C66E4E; }
+.text-primary-1   { color: #ab4138; }
 .text-secondary-1 { color: #366140; }
 .text-secondary-2 { color: #4B4E54; }
 .text-secondary-3 { color: #F2E5AA; }
@@ -72,7 +72,7 @@ body { margin: 0; padding: 0; }
 .titulo1 {
     font-family: "Sofia Pro", sans-serif;
     font-weight: 900; /* Asumiendo que quieres el peso más grueso para H1 */
-    font-size: 3.5rem; 
+    font-size: 4.5rem; 
     line-height: 1.2;
 }
 .titulo2 {
@@ -102,7 +102,7 @@ body { margin: 0; padding: 0; }
 
 /* === ADAPTACIONES RESPONSIVAS === */
 @media (max-width: 768px) {
-    .titulo1 { font-size: 2rem;  } 
+    .titulo1 { font-size: 2.5rem;  } 
     .titulo2 { font-size: 1.5rem; } 
     .titulo3 { font-size: 1.125rem; } 
     .titulo4 { font-size: 0.9375rem; } 

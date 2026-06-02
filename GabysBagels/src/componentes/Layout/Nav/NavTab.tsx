@@ -1,46 +1,69 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Icon } from "@iconify/react";
+import DeliveryCtaLink from "../Buttons/DeliveryCtaLink";
 
 // LOGOS
-import logoNormal from "../../../public/logos/logo1-sin.png";
-import logoSticky from "../../../public/logos/logo11-sin.png";
-import logoMobile from "../../../public/logos/textoLogo-1.png";
+import logoNormal       from "../../../public/logos/logo4opuesto.png";
+import logoSticky       from "../../../public/logos/logo4sin.png";
+import logoMobile       from "../../../public/logos/logo5opuesto.png";
+import logoMobileSticky from "../../../public/logos/logo5.png"; // ← asignar ruta del logo sticky mobile
 
-// BOTONES
-import Button3 from "../Buttons/Button3";
-import Button3Mini from "../Buttons/Button3Mini"; // CTA versión mobile
+const menuItems = [
+  { label: "Sobre Nosotros", anchor: "esencia" },
+  { label: "Encuéntranos",   anchor: "encuentranos" },
+];
 
 const NavTab = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  const location = useLocation();
+
+  const [isScrolled,       setIsScrolled]       = useState(false);
+  const [isMobile,         setIsMobile]         = useState(window.innerWidth < 768);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Detectar scroll
+  // ── Detectar scroll ──────────────────────────────────────────────────────────
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Detectar resize para activar logo correcto sin esperar scroll
+  // ── Detectar resize ──────────────────────────────────────────────────────────
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 768);
-    window.addEventListener("resize", handleResize);
+    window.addEventListener("resize", handleResize, { passive: true });
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Logo dinámico por estado + dispositivo
+  // ── Cerrar menú al cambiar de ruta ──────────────────────────────────────────
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [location.pathname]);
+
+  // ── Logo según estado y dispositivo ────────────────────────────────────────
   const getLogo = () => {
-    if (isMobile) return logoMobile;
+    if (isMobile) return isScrolled ? logoMobileSticky : logoMobile;
     return isScrolled ? logoSticky : logoNormal;
   };
 
-  const menuItems = [
-    { label: "Nuestra Esencia", link: "/esencia" },
-    { label: "Nuestra Carta", link: "/carta" },
-    { label: "Encuéntranos", link: "/encuentranos" },
-  ];
+  // ── Handler de anclas en menú móvil ────────────────────────────────────────
+  // Cierra el menú primero y, tras el frame de pintado, desplaza suavemente.
+  const handleMobileAnchorClick = (anchor: string) => {
+    setIsMobileMenuOpen(false);
+
+    // Dejar que React actualice el DOM (menú cerrado) antes de desplazar
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        const target = document.getElementById(anchor);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 50);
+    });
+  };
+
+  // ── Clases reutilizables ────────────────────────────────────────────────────
+  const iconColor = isScrolled ? "text-primary-1" : "text-neutral-2";
 
   return (
     <nav
@@ -50,50 +73,55 @@ const NavTab = () => {
       `}
     >
 
-      {/* ========================================================= */}
-      {/* === NAV MOBILE (< md) — CENTRADO PERFECTO === */}
-      {/* ========================================================= */}
+      {/* ================================================================ */}
+      {/* NAV MOBILE (< md)                                                */}
+      {/* ================================================================ */}
       <div className="flex md:hidden items-center w-full px-4 py-2">
 
-        {/* LEFT — HAMBURGER */}
+        {/* IZQUIERDA — HAMBURGUESA */}
         <div className="w-1/4 flex justify-start">
-          <button onClick={() => setIsMobileMenuOpen(p => !p)}>
+          <button
+            type="button"
+            aria-label={isMobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={isMobileMenuOpen}
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+          >
             <Icon
-              icon="mdi:menu"
-              className={`w-8 h-8 ${isScrolled ? "text-primary-1" : "text-neutral-2"}`}
+              icon={isMobileMenuOpen ? "mdi:close" : "mdi:menu"}
+              className={`w-8 h-8 ${iconColor}`}
             />
           </button>
         </div>
 
-        {/* CENTER — LOGO CENTRADO */}
+        {/* CENTRO — LOGO */}
         <div className="w-2/4 flex justify-center">
           <img
-            src={logoMobile}
-            alt="Logo Mobile"
+            src={getLogo()}
+            alt="Gaby's Bagels"
             className="h-8 w-auto object-contain"
           />
         </div>
 
-        {/* RIGHT — CTA MINI */}
+        {/* DERECHA — CTA MINI */}
         <div className="w-1/4 flex justify-end">
-          <Button3Mini>Llévalo a casa</Button3Mini>
+          <DeliveryCtaLink variant="mobile" />
         </div>
 
       </div>
 
-      {/* ========================================================= */}
-      {/* === NAV DESKTOP (>= md) === */}
-      {/* ========================================================= */}
+      {/* ================================================================ */}
+      {/* NAV DESKTOP (>= md)                                              */}
+      {/* ================================================================ */}
       <div className="hidden md:flex items-center w-full px-12 py-2">
 
-        {/* LOGO DESKTOP */}
+        {/* LOGO */}
         <div className="flex items-center md:w-[18%]">
           <Link to="/">
-            <img src={getLogo()} alt="Logo" className="h-12 w-auto object-contain" />
+            <img src={getLogo()} alt="Gaby's Bagels" className="h-12 w-auto object-contain" />
           </Link>
         </div>
 
-        {/* MENÚ */}
+        {/* ENLACES */}
         <ul
           className={`
             flex items-center gap-12 flex-none mx-10
@@ -103,65 +131,74 @@ const NavTab = () => {
         >
           {menuItems.map((item) => (
             <li key={item.label}>
-              <Link to={item.link} className="hover:opacity-80 transition-opacity">
+              <a
+                href={`#${item.anchor}`}
+                className="hover:opacity-80 transition-opacity"
+              >
                 {item.label}
-              </Link>
+              </a>
             </li>
           ))}
         </ul>
 
-        {/* ESPACIADOR FLEXIBLE */}
-        <div className="flex-1"></div>
+        {/* ESPACIADOR */}
+        <div className="flex-1" />
 
-        {/* CTA + ICONOS */}
+        {/* CTA + REDES */}
         <div className="flex items-center gap-4">
-          <Button3>Llévalo a casa</Button3>
+          <DeliveryCtaLink variant="desktop" />
 
-          <Link to="https://instagram.com" target="_blank">
-            <Icon
-              icon="mdi:instagram"
-              className={`w-8 h-8 ${isScrolled ? "text-primary-1" : "text-neutral-2"}`}
-            />
-          </Link>
+          <a
+            href="https://www.instagram.com/gabysbagels/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram de Gaby's Bagels"
+            className="hover:opacity-80 transition-opacity"
+          >
+            <Icon icon="mdi:instagram" className={`w-8 h-8 ${iconColor}`} />
+          </a>
 
-          <Link to="/login">
-            <Icon
-              icon="mdi:account"
-              className={`w-8 h-8 ${isScrolled ? "text-primary-1" : "text-neutral-2"}`}
-            />
-          </Link>
+          <a
+            href="https://www.tiktok.com/@gabys.bagels"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="TikTok de Gaby's Bagels"
+            className="hover:opacity-80 transition-opacity"
+          >
+            <Icon icon="simple-icons:tiktok" className={`w-7 h-7 mx-0.5 ${iconColor}`} />
+          </a>
         </div>
 
       </div>
 
-      {/* ========================================================= */}
-      {/* === MENÚ MOBILE DESPLEGABLE === */}
-      {/* ========================================================= */}
+      {/* ================================================================ */}
+      {/* MENÚ MOBILE DESPLEGABLE                                          */}
+      {/* ================================================================ */}
       {isMobileMenuOpen && (
-        <div className="md:hidden bg-primary-1/95 backdrop-blur px-4 py-3 space-y-3">
-
+        <div
+          className={`
+            md:hidden px-4 py-3 space-y-1
+            ${isScrolled ? "bg-neutral-2/95" : "bg-primary-1/95"}
+            backdrop-blur
+          `}
+        >
           {menuItems.map((item) => (
-            <Link
+            <button
               key={item.label}
-              to={item.link}
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="block titulo4 text-neutral-2 py-1"
+              type="button"
+              onClick={() => handleMobileAnchorClick(item.anchor)}
+              className={`
+                block w-full text-left titulo4 py-2.5 px-1
+                hover:opacity-80 transition-opacity
+                ${isScrolled ? "text-primary-1" : "text-neutral-2"}
+              `}
             >
               {item.label}
-            </Link>
+            </button>
           ))}
-
-          <hr className="border-neutral-2/40" />
-
-          <Link
-            to="/login"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="block titulo4 text-neutral-2 py-1"
-          >
-            Iniciar sesión
-          </Link>
         </div>
       )}
+
     </nav>
   );
 };

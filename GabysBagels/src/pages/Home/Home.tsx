@@ -2,11 +2,9 @@
 import LayoutWrapper from "../../componentes/Layout/layoutWrapper";
 import NuestraEsencia1 from "../Home/Section/NuestraEsencia1"
 import Encuentranos from "./Section/Encuentranos";
-import LaExperiencia1 from "./Section/LaExperiencia1";
-import LaExperiencia2 from "./Section/LaExperiencia2";
-import LlevaloAcasa from "./Section/LlevaloAcasa";
-import NuestraEsencia2 from "./Section/NuestraEsencia2";
 import HeaderHome from "./Section/HeaderHome"
+import Carta1 from "./Section/Carta1";
+import BannerCookies from "../../coockies/BannerCookies";
 
 
 
@@ -21,21 +19,14 @@ const Home = () => {
           <NuestraEsencia1/>
         </div>
         <div>
-          <NuestraEsencia2/>
+          <Carta1/>
         </div>
-        <div>
-          <LaExperiencia1/>
-        </div>
-        <div>
-          <LaExperiencia2/>
-        </div>
+
         <div>
           <Encuentranos/>
         </div>
-        <div>
-          <LlevaloAcasa/>
-        </div>
-        
+
+        <BannerCookies />
       </div>
     </LayoutWrapper>
   );

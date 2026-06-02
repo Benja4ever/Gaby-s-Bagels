@@ -1,104 +1,133 @@
 import { NavLink } from "react-router-dom";
 
 const SidebarAdmin = () => {
-  const activeClass =
-    "bg-[#DEDCFF] text-[#0F172A]";
-    const baseClass =
-  "block px-4 py-2 rounded hover:bg-[#DEDCFF] hover:text-[#0F172A] transition-colors duration-200";
+  const activeClass = "bg-[#F4EFE4] text-[#050316]";
+  const baseClass = "block px-4 py-2 rounded hover:bg-[#F4EFE4] hover:text-[#050316] transition-colors duration-200";
+
+  // Función manejadora para bloquear la navegación de los módulos en desarrollo
+  const handleDisabledClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+  };
 
   return (
-    <aside className="w-64 bg-[#0F172A] text-white p-4 space-y-6">
+    <aside className="w-64 bg-primary-1 text-white p-4 space-y-6 min-h-screen flex-shrink-0">
       <nav className="space-y-4">
+        
+        {/* BLOQUE: GESTIÓN DE USUARIOS */}
         <div>
-          <h3 className="text-gray-400 text-xs uppercase mb-2">Navegación</h3>
+          <h3 className="text-neutral-3 text-xs uppercase mb-2">Gestión de Usuarios</h3>
           <ul className="space-y-1">
             <li>
-              <NavLink to="/admin/informes" className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}>
-                Informes
+              <NavLink 
+                to="/admin/usuarios" 
+                className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}
+              >
+                Usuarios y Permisos
               </NavLink>
             </li>
             <li>
-              <NavLink to="/admin/brief-inicial" className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}>
-                Brief Inicial
+              <NavLink 
+                to="/admin/control-horario" 
+                onClick={handleDisabledClick}
+                className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}
+              >
+                Control Horario / Horas
               </NavLink>
             </li>
             <li>
-              <NavLink to="/admin/clientes" className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}>
-                Clientes
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/admin/empleados" className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}>
-                Empleados
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/admin/figma" className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}>
-                Diseños Figma
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/admin/agenda" className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}>
-                Agenda
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/admin/planes-contratados" className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}>
-                Planes Contratados
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/admin/cobros-pagos" className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}>
-                Cobros / Pagos
+              <NavLink 
+                to="/admin/auditoria" 
+                onClick={handleDisabledClick}
+                className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}
+              >
+                Auditoría de Sistema
               </NavLink>
             </li>
           </ul>
         </div>
+
+        {/* BLOQUE: SITIO WEB */}
         <div>
-          <h3 className="text-gray-400 text-xs uppercase mb-2">Ventas</h3>
+          <h3 className="text-neutral-3 text-xs uppercase mb-2">Sitio Web</h3>
           <ul className="space-y-1">
             <li>
-              <NavLink to="/admin/facturas-emitidas" className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}>
-                Facturas Emitidas
+              <NavLink
+                to="/admin/sitio-web/header"
+                className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}
+              >
+                Edición del Header
               </NavLink>
             </li>
             <li>
-              <NavLink to="/admin/albaranes-emitidos" className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}>
-                Albaranes Emitidos
+              <NavLink 
+                to="/admin/sitio-web/esencia" 
+                className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}
+              >
+                Nuestra Esencia
               </NavLink>
             </li>
             <li>
-              <NavLink to="/admin/presupuestos-emitidos" className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}>
-                Presupuestos Emitidos
+              <NavLink 
+                to="/admin/sitio-web/favoritos" 
+                onClick={handleDisabledClick}
+                className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}
+              >
+                Carrusel de Favoritos
+              </NavLink>
+            </li>
+            <li>
+              <NavLink 
+                to="/admin/sitio-web/sucursales" 
+                className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}
+              >
+                Sucursales y Locales
+              </NavLink>
+            </li>
+            <li>
+              <NavLink 
+                to="/admin/sitio-web/alergenos" 
+                className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}
+              >
+                Documentos y Alérgenos
               </NavLink>
             </li>
           </ul>
         </div>
+
+        {/* BLOQUE: OPERACIONES / NEGOCIO */}
         <div>
-          <h3 className="text-gray-400 text-xs uppercase mb-2">Compras y Pagos</h3>
+          <h3 className="text-neutral-3 text-xs uppercase mb-2">Operaciones / Negocio</h3>
           <ul className="space-y-1">
             <li>
-              <NavLink to="/admin/facturas-recibidas" className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}>
-                Facturas Recibidas
+              <NavLink 
+                to="/admin/operaciones/carta" 
+                onClick={handleDisabledClick}
+                className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}
+              >
+                Menú Digital / La Carta
               </NavLink>
             </li>
             <li>
-              <NavLink to="/admin/albaranes-recibidos" className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}>
-                Albaranes Recibidos
+              <NavLink 
+                to="/admin/operaciones/pedidos" 
+                onClick={handleDisabledClick}
+                className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}
+              >
+                Gestión de Pedidos
               </NavLink>
             </li>
             <li>
-              <NavLink to="/admin/presupuestos-recibidos" className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}>
-                Presupuestos Recibidos
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/admin/nominas" className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}>
-                Nóminas
+              <NavLink 
+                to="/admin/operaciones/inventario" 
+                onClick={handleDisabledClick}
+                className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}
+              >
+                Inventario de Almacén
               </NavLink>
             </li>
           </ul>
         </div>
+
       </nav>
     </aside>
   );

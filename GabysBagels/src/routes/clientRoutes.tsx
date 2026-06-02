@@ -1,6 +1,6 @@
 // src/routes/ClientRoutes.tsx
 
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 // Pantalla inicial (Splash)
 import SplashScreen from "../pages/Index";
@@ -15,12 +15,16 @@ import NuevaContraseña from "../pages/Register/Section/NuevaContraseña";
 // Páginas legales
 import TablaAlergenos from "../pages/Legal/TablaAlergenos";
 import CondicionesEnvioVenta from "../pages/Legal/CondicionesEnvioVenta";
-import PoliticaPrivacidadLegal from "../pages/Legal/PoliticaPrivacidadLegal";
-import PoliticaCookies from "../pages/Legal/PoliticaPrivacidadCookies";
+import PoliticaPrivacidad from "../pages/Legal/PoliticaPrivacidad";
+import PoliticaCookies from "../pages/Legal/PoliticaCookies";
 import FAQ from "../pages/Legal/FAQ";
+import AvisoLegal from "../pages/Legal/AvisoLegal";
+import ScrollToTop from "../componentes/Layout/ScrollToTop";
 
 const ClientRoutes = () => {
   return (
+    <>
+    <ScrollToTop />
     <Routes>
       {/* 🔹 Splash en la ruta raíz */}
       <Route path="/" element={<SplashScreen />} />
@@ -31,14 +35,20 @@ const ClientRoutes = () => {
       {/* Registro */}
       <Route path="/register" element={<Register />} />
       <Route path="/nueva-contraseña" element={<NuevaContraseña />} />
+      <Route path="/nueva-contrasena" element={<Navigate to="/nueva-contraseña" replace />} />
 
       {/* Páginas legales */}
-      <Route path="/alergenos" element={<TablaAlergenos />} />
+      <Route path="/aviso-legal" element={<AvisoLegal />} />
+      <Route path="/tabla-alergenos" element={<TablaAlergenos />} />
+      <Route path="/alergenos" element={<Navigate to="/tabla-alergenos" replace />} />
       <Route path="/condiciones-envio-venta" element={<CondicionesEnvioVenta />} />
-      <Route path="/privacidad-legal" element={<PoliticaPrivacidadLegal />} />
-      <Route path="/cookies" element={<PoliticaCookies />} />
+      <Route path="/politica-privacidad" element={<PoliticaPrivacidad />} />
+      <Route path="/privacidad-legal" element={<Navigate to="/politica-privacidad" replace />} />
+      <Route path="/politica-cookies" element={<PoliticaCookies />} />
+      <Route path="/cookies" element={<Navigate to="/politica-cookies" replace />} />
       <Route path="/faq" element={<FAQ />} />
     </Routes>
+    </>
   );
 };
 

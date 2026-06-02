@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 
 // IMPORTA TU ÚNICA IMAGEN (bolsa + vaso + bagel)
-import llevatodo from "../../../public/Home/bolsa.png";
+import llevatodo from "../../../public/Home/bolsa2.png";
 
 // IMPORTA ICONOS DELIVERY
 import glovo from "../../../public/icon/globo.png";

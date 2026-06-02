@@ -1,15 +1,31 @@
-import { useState } from 'react';
-import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
-import { useUser } from "../../../../src/context/UserContext";
+import { useState } from "react";
+import { signInWithEmailAndPassword, type AuthError } from "firebase/auth";
+import { doc, getDoc } from "firebase/firestore";
+import { useNavigate } from "react-router-dom";
+import { auth, db } from "../../../config/firebase";
+import type { UserProfile } from "../../../context/UserContext";
 
-const LoginForm = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+const AUTH_ERRORS: Record<string, string> = {
+  "auth/invalid-credential": "Correo o contraseña incorrectos.",
+  "auth/user-not-found": "No existe ninguna cuenta con ese correo.",
+  "auth/wrong-password": "Contraseña incorrecta.",
+  "auth/user-disabled": "Esta cuenta ha sido deshabilitada.",
+  "auth/too-many-requests":
+    "Demasiados intentos fallidos. Espera unos minutos e inténtalo de nuevo.",
+  "auth/network-request-failed":
+    "Error de red. Comprueba tu conexión a internet.",
+  "auth/invalid-email": "El formato del correo electrónico no es válido.",
+};
+
+const ADMIN_ROLES: UserProfile["rol"][] = ["admin", "superadmin", "tecnico"];
+
+const Login = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const { login } = useUser();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -17,76 +33,50 @@ const LoginForm = () => {
     setLoading(true);
     setError(null);
 
-    const url = `${import.meta.env.VITE_API_BASE_URL}/api/users/login`;
-    const payload = {
-      correo: email,
-      pass: password,
-    };
-
-    // 🔍 DEBUG FRONT: ver qué se envía y a dónde
-    console.log("🧪 LOGIN REQUEST FRONT:");
-    console.log("➡️ URL:", url);
-    console.log("➡️ Payload:", payload);
-
     try {
-      const response = await axios.post(url, payload);
+      const { user: fbUser } = await signInWithEmailAndPassword(
+        auth,
+        email,
+        password,
+      );
 
-      console.log("✅ LOGIN RESPONSE FRONT:", response.status, response.data);
+      const snap = await getDoc(doc(db, "users", fbUser.uid));
+      const profile = snap.exists()
+        ? (snap.data() as Omit<UserProfile, "uid">)
+        : null;
+      const role = profile?.rol ?? "customer";
+      const isFirstLogin = profile?.isFirstLogin ?? false;
 
-      if (response.data.success) {
-        localStorage.setItem('token', response.data.token);
-        localStorage.setItem('user', JSON.stringify(response.data.user));
-        localStorage.setItem('firstLogin', JSON.stringify(response.data.firstLogin));
+      localStorage.setItem(
+        "user",
+        JSON.stringify({ _id: fbUser.uid, email: fbUser.email, role }),
+      );
 
-        login(response.data.user);
-
-        console.log("🎯 Usuario logueado:", response.data.user);
-        console.log("🔐 Rol detectado:", response.data.user.role);
-
-        if (response.data.firstLogin) {
-          navigate('/nueva-contraseña');
-          return;
-        }
-
-        const role = response.data.user.role;
-
-        if (role === 'admin' || role === 'superadmin' || role === 'tecnico') {
-          navigate('/admin');
-        } else {
-          navigate('/');
-        }
-      } else {
-        setError(response.data.message || 'Error al iniciar sesión');
+      if (isFirstLogin) {
+        navigate("/nueva-contraseña");
+        return;
       }
-    } catch (err: unknown) {
-      // 🔍 DEBUG FRONT: ver exactamente qué responde el backend
-      if (axios.isAxiosError(err)) {
-        console.log("🔴 LOGIN ERROR FRONT:");
-        console.log("   Status:", err.response?.status);
-        console.log("   Data:", err.response?.data);
-        console.log("   Message:", err.message);
 
-        if (err.response?.status === 401) {
-          const msgFromApi =
-            (err.response.data as any)?.message ||
-            'Credenciales incorrectas';
-          setError(msgFromApi);
-        } else {
-          setError('Error de conexión con el servidor');
-        }
+      if (ADMIN_ROLES.includes(role as UserProfile["rol"])) {
+        navigate("/admin");
       } else {
-        console.log("❌ ERROR NO AXIOS:", err);
-        setError('Error inesperado al iniciar sesión');
+        navigate("/home");
       }
+    } catch (err) {
+      const code = (err as AuthError).code ?? "";
+      setError(
+        AUTH_ERRORS[code] ??
+          "Error inesperado al iniciar sesión. Inténtalo de nuevo.",
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="w-full max-w-md mx-auto p-0 bg-white/10 backdrop-blur-md shadow-lg border border-white/20 rounded-2xl">
-      <div className="w-full border border-neutral-4 rounded-lg p-6 space-y-4">
-        <p className="titulo3 text-neutral-4 font-bold mb-6 text-center">
+    <div className="w-full max-w-md mx-auto bg-white/10 backdrop-blur-md shadow-lg border border-white/20 rounded-2xl">
+      <div className="w-full border border-neutral-4 rounded-lg p-6 sm:p-8 space-y-4">
+        <p className="titulo3 text-neutral-4 font-bold mb-2 text-center">
           Iniciar sesión
         </p>
 
@@ -98,37 +88,60 @@ const LoginForm = () => {
           )}
 
           <div className="flex flex-col">
-            <label className="mb-1 titulo4 text-neutral-4">
+            <label htmlFor="login-email" className="mb-1 titulo4 text-neutral-4">
               Correo electrónico
             </label>
             <input
+              id="login-email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="p-2 rounded-md border border-neutral-4 focus:outline-none focus:ring-2 focus:ring-primary-1"
+              autoComplete="email"
+              className="w-full p-2 rounded-md border border-neutral-4 focus:outline-none focus:ring-2 focus:ring-primary-1"
             />
           </div>
 
           <div className="flex flex-col">
-            <label className="mb-1 titulo4 text-neutral-4">
+            <label
+              htmlFor="login-password"
+              className="mb-1 titulo4 text-neutral-4"
+            >
               Contraseña
             </label>
             <input
-              type="password"
+              id="login-password"
+              type={showPassword ? "text" : "password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="p-2 rounded-md border border-neutral-4 focus:outline-none focus:ring-2 focus:ring-primary-1"
+              autoComplete="current-password"
+              className="w-full p-2 rounded-md border border-neutral-4 focus:outline-none focus:ring-2 focus:ring-primary-1"
             />
+          </div>
+
+          <div className="flex items-center gap-2 pt-1">
+            <input
+              id="show-password"
+              type="checkbox"
+              checked={showPassword}
+              onChange={(e) => setShowPassword(e.target.checked)}
+              className="h-4 w-4 accent-primary-1 cursor-pointer"
+            />
+            <label
+              htmlFor="show-password"
+              className="parrafo text-sm text-neutral-4 cursor-pointer select-none"
+            >
+              Mostrar contraseña
+            </label>
           </div>
 
           <button
             type="submit"
-            className="w-full h-[43px] rounded-[5px] text-center border bg-secondary-1 cursor-pointer hover:scale-105 flex items-center justify-center"
             disabled={loading}
+            className="w-full h-[43px] rounded-[5px] text-center border bg-secondary-1 text-neutral-2 cursor-pointer hover:scale-105 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 transition-transform"
           >
-            {loading ? 'Cargando...' : 'Acceder'}
+            {loading ? "Iniciando sesión..." : "Acceder"}
           </button>
         </form>
       </div>
@@ -136,4 +149,4 @@ const LoginForm = () => {
   );
 };
 
-export default LoginForm;
+export default Login;

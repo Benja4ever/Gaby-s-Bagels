@@ -3,9 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 
 // RUTAS DESDE PUBLIC
-const fondo = "/assets/fondo.png";
-const arco = "/assets/arcoSin.png";
-const muneca = "/assets/muñeSin.png";
+const arco = "/assets/arcosin.png";
+const muneca = "/assets/muñecasin.png";
 
 const SPLASH_DURATION = 3000; // 3 segundos antes de empezar fade-out
 
@@ -32,12 +31,7 @@ const SplashScreen = () => {
     <AnimatePresence>
       {visible && (
         <motion.div
-          className="fixed inset-0 z-[9999] flex items-center justify-center"
-          style={{
-            backgroundImage: `url(${fondo})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-neutral-1"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.7, ease: "easeInOut" }}
