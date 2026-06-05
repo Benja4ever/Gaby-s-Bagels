@@ -331,7 +331,7 @@ export default function Usuarios() {
       {usuarioEliminar && (
         <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
           <div className="relative bg-white p-6 rounded-lg shadow-lg w-full max-w-md backdrop-blur-md pointer-events-auto">
-            <h3 className="text-lg font-bold mb-2 text-neutral-1">
+            <h3 className="text-lg font-bold mb-2 text-primary-1">
               ¿Eliminar este usuario?
             </h3>
             <p className="mb-1 text-sm text-gray-700">

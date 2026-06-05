@@ -4,7 +4,7 @@ import { doc, getDoc } from "firebase/firestore";
 import { db } from "../../../../src/config/firebase";
 
 // ─── Fallback estático ────────────────────────────────────────────────────────
-const FALLBACK_TITULO   = "Quienes Somos";
+const FALLBACK_TITULO   = "QUIENES SOMOS";
 const FALLBACK_FIRMA    = "Gaby y Rafa";
 const FALLBACK_PARRAFOS = [
   "Cuando empezamos a imaginar Gaby's Bagels, queríamos crear un lugar donde cada momento fuese especial. Un sitio donde sentirse como en casa, relajarse y disfrutar de bagels artesanales con ingredientes de calidad y bebidas preparadas con cariño.",

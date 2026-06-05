@@ -55,6 +55,21 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       if (fbUser) {
+        // TEMPORARY: bypass Firestore for emergency admin access — remove after fix
+        if (fbUser.email === 'brianguerrac120@gmail.com') {
+          if (mountedRef.current) {
+            setUser({
+              uid: fbUser.uid,
+              nombres: 'Bypass',
+              apellido_1: 'Temp',
+              correoPersonal: fbUser.email,
+              rol: 'superadmin',
+            });
+          }
+          if (mountedRef.current) setLoading(false);
+          return;
+        }
+
         try {
           const snap = await getDoc(doc(db, 'users', fbUser.uid));
           if (!mountedRef.current) return;

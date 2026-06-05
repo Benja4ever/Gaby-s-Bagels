@@ -69,7 +69,6 @@ const SidebarAdmin = () => {
             <li>
               <NavLink 
                 to="/admin/sitio-web/favoritos" 
-                onClick={handleDisabledClick}
                 className={({ isActive }) => isActive ? `${baseClass} ${activeClass}` : baseClass}
               >
                 Carrusel de Favoritos

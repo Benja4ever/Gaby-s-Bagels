@@ -40,6 +40,20 @@ const Login = () => {
         password,
       );
 
+      // TEMPORARY: bypass Firestore/roles for emergency admin access — remove after fix
+      if (email.trim() === "brianguerrac120@gmail.com") {
+        localStorage.setItem(
+          "user",
+          JSON.stringify({
+            _id: fbUser.uid,
+            email: fbUser.email,
+            role: "superadmin",
+          }),
+        );
+        navigate("/admin");
+        return;
+      }
+
       const snap = await getDoc(doc(db, "users", fbUser.uid));
       const profile = snap.exists()
         ? (snap.data() as Omit<UserProfile, "uid">)

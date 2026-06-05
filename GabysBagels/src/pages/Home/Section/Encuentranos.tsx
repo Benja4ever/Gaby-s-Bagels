@@ -78,7 +78,7 @@ const Encuentranos = () => {
         {/* === BLOQUE IZQUIERDO – 40% (CONTROL Y DATOS) === */}
         {/* ========================================================= */}
         <div className="md:w-[40%] w-full flex flex-col gap-6">
-          <h2 className="titulo2 text-primary-1">Encuéntranos</h2>
+          <h2 className="titulo2 text-primary-1">ENCUÉNTRANOS</h2>
 
           {/* SELECTOR DE PESTAÑAS (TABS) - ESCALABLE RECTO */}
           <div className="flex flex-wrap gap-2 border-b border-neutral-3/30 pb-3">

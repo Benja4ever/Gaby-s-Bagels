@@ -233,6 +233,7 @@ const ModalUsuarios: React.FC<ModalUsuariosProps> = ({ onClose, onSaved }) => {
             onChange={(e) => setRol(e.target.value as Rol)}
             className="w-full p-2 border rounded"
           >
+            <option value="superadmin">Super Administrador</option>
             <option value="admin">Administradora</option>
             <option value="tecnico">Técnico</option>
             <option value="empleado" disabled>

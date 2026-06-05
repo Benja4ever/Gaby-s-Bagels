@@ -4,31 +4,34 @@
 @import "tailwindcss";
 
 
-/* ==== 1. IMPORTACIÓN DE FUENTE LOCAL (SOFIA PRO) ==== */
-/* Se debe especificar la ruta relativa a este index.css */
+/* ==== 1. IMPORTACIÓN DE FUENTE LOCAL (SOFIA PRO REAL DESDE .OTF) ==== */
+/* Archivos mapeados con los nombres exactos de la carpeta del proyecto */
 
 @font-face {
     font-family: 'Sofia Pro';
-    src: url('./componentes/fonts/sofia-pro/SofiaPro-Bold.woff2') format('woff2'),
-         url('./componentes/fonts/sofia-pro/SofiaPro-Bold.woff') format('woff');
-    font-weight: 700;
+    src: url('./componentes/fonts/sofia-pro/Sofia Pro Regular Az.otf') format('opentype');
+    font-weight: 400;
     font-style: normal;
     font-display: swap;
 }
 
 @font-face {
     font-family: 'Sofia Pro';
-    src: url('./componentes/fonts/sofia-pro/SofiaPro-Black.woff2') format('woff2'),
-         url('./componentes/fonts/sofia-pro/SofiaPro-Black.woff') format('woff');
-    font-weight: 900; /* Asumiendo que el peso 900 es el Black */
+    src: url('./componentes/fonts/sofia-pro/Sofia Pro Medium Az.otf') format('opentype');
+    font-weight: 500;
     font-style: normal;
     font-display: swap;
 }
 
 
-/* ==== RESET BÁSICO ==== */
+/* ==== RESET BÁSICO Y CORRECCIÓN DE NEGRIZAS ==== */
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; padding: 0; }
+
+/* Evita que los h1 y h2 hereden el bold tosco por defecto del navegador */
+h1, h2 {
+    font-weight: normal !important;
+}
 
 
 /* ==== FONDO Y TEXTO GLOBAL ==== */
@@ -45,39 +48,39 @@ body { margin: 0; padding: 0; }
 
 /* ==== FUENTES PERSONALIZADAS (Para referencia, aunque se usará la jerarquía) ==== */
 .font-h1h2 { font-family: "Sofia Pro", sans-serif; }
-.font-h3   { font-family: "Poppins", sans-serif; }
+.font-h3   { font-family: "Poppins", sans-serif; }
 .font-h4, .font-parra { font-family: "Ruda", sans-serif; }
 .font-boton { font-family: "Ruda", sans-serif; }
 
 
 /* ==== UTILIDADES DE COLOR (Sintaxis corregida a valores directos) ==== */
 /* NOTA: Lo ideal es extender el theme de Tailwind, pero para CSS puro: */
-.bg-primary-1   { background-color: #ab4138; }
+.bg-primary-1   { background-color: #ab4138; }
 .bg-secondary-1 { background-color: #366140; }
 .bg-secondary-2 { background-color: #4B4E54; }
 .bg-secondary-3 { background-color: #F2E5AA; }
-.bg-neutral-1   { background-color: #F4EFE4; }
-.bg-neutral-2   { background-color: #FFFFFF; }
-.bg-neutral-3   { background-color: #050316; }
+.bg-neutral-1   { background-color: #F4EFE4; }
+.bg-neutral-2   { background-color: #FFFFFF; }
+.bg-neutral-3   { background-color: #050316; }
 
-.text-primary-1   { color: #ab4138; }
+.text-primary-1   { color: #ab4138; }
 .text-secondary-1 { color: #366140; }
 .text-secondary-2 { color: #4B4E54; }
 .text-secondary-3 { color: #F2E5AA; }
-.text-neutral-1   { color: #F4EFE4; }
-.text-neutral-2   { color: #FFFFFF; }
-.text-neutral-3   { color: #050316; }
+.text-neutral-1   { color: #F4EFE4; }
+.text-neutral-2   { color: #FFFFFF; }
+.text-neutral-3   { color: #050316; }
 
-/* ==== JERARQUÍA TIPOGRÁFICA (Fuentes Actualizadas) ==== */
+/* ==== JERARQUÍA TIPOGRÁFICA CORREGIDA (Estilizada y Limpia) ==== */
 .titulo1 {
     font-family: "Sofia Pro", sans-serif;
-    font-weight: 900; /* Asumiendo que quieres el peso más grueso para H1 */
+    font-weight: 500; /* Ajustado a Medium (500) para un look fino y moderno */
     font-size: 4.5rem; 
     line-height: 1.2;
 }
 .titulo2 {
     font-family: "Sofia Pro", sans-serif;
-    font-weight: 700;
+    font-weight: 400; /* Ajustado a Regular (400) completamente estilizado y elegante */
     font-size: 2rem; 
     line-height: 1.25;
 }

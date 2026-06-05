@@ -1,7 +1,16 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "../../../config/firebase";
 
-const FAVORITOS_PRODUCTS = [
+interface FavoritoProduct {
+  id: number;
+  nombre: string;
+  imagenLimpia: string;
+  imagenDescripcion: string;
+}
+
+const FALLBACK_PRODUCTS: FavoritoProduct[] = [
   { id: 1, nombre: "Toscana",      imagenLimpia: "/assets/bagels/1.webp", imagenDescripcion: "/assets/bagels/2.webp" },
   { id: 2, nombre: "New York",     imagenLimpia: "/assets/bagels/4.webp", imagenDescripcion: "/assets/bagels/3.webp" },
   { id: 3, nombre: "Salmon Cream", imagenLimpia: "/assets/bagels/6.webp", imagenDescripcion: "/assets/bagels/5.webp" },
@@ -12,14 +21,36 @@ const AUTOPLAY_INTERVAL = 4500;
 const RESET_AUTOPLAY_DELAY = 5000; // Tiempo de espera tras interactuar para reactivar el ciclo
 
 const Carta1 = () => {
+  const [productos, setProductos] = useState<FavoritoProduct[]>(FALLBACK_PRODUCTS);
   const [activeIndex, setActiveIndex] = useState(0);
   const [showDescription, setShowDescription] = useState(false);
   const [mobileFlipped, setMobileFlipped] = useState<number | null>(null);
 
+  useEffect(() => {
+    getDoc(doc(db, "settings", "favoritos"))
+      .then((snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        if (!Array.isArray(data.productos) || data.productos.length === 0) return;
+        setProductos(
+          (data.productos as Record<string, string>[]).map((p) => ({
+            id:               Number(p.id) || 0,
+            nombre:           String(p.nombre || ""),
+            imagenLimpia:     String(p.imagenLimpiaUrl || ""),
+            imagenDescripcion: String(p.imagenDescripcionUrl || ""),
+          })),
+        );
+      })
+      .catch(() => { /* Firestore no disponible — usa fallback */ });
+  }, []);
+
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const resetTimerRef = useRef<NodeJS.Timeout | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  
+  const productosLenRef = useRef(productos.length);
+
+  useEffect(() => { productosLenRef.current = productos.length; }, [productos]);
+
   // Bandera para evitar bucles infinitos: nos dice si el scroll se está moviendo por Autoplay o por el usuario
   const isAutoplayScrolling = useRef(false);
 
@@ -52,7 +83,7 @@ const Carta1 = () => {
     stopAutoplay();
     timerRef.current = setInterval(() => {
       setActiveIndex((prev) => {
-        const nextIndex = (prev + 1) % FAVORITOS_PRODUCTS.length;
+        const nextIndex = (prev + 1) % productosLenRef.current;
         
         // Si estamos en mobile, ejecutamos adicionalmente el scroll físico coordinado
         if (window.innerWidth < 768) {
@@ -115,7 +146,7 @@ const Carta1 = () => {
       const gap = parseFloat(window.getComputedStyle(el).gap) || 24;
       const index = Math.min(
         Math.round(el.scrollLeft / (cardWidth + gap)),
-        FAVORITOS_PRODUCTS.length - 1
+        productos.length - 1
       );
       setActiveIndex(index);
     }
@@ -142,14 +173,14 @@ const Carta1 = () => {
           transition={{ duration: 0.7, ease: "easeOut" }}
           viewport={{ once: true }}
         >
-          Los Favoritos de la Casa
+          NUESTROS FAVORITOS
         </motion.h2>
 
         {/* ============================================================ */}
         {/* VISTA DESKTOP — TOTALMENTE INTACTA                           */}
         {/* ============================================================ */}
         <div className="hidden md:grid grid-cols-4 gap-6 w-full">
-          {FAVORITOS_PRODUCTS.map((product, index) => {
+          {productos.map((product, index) => {
             const isHovered = activeIndex === index && showDescription;
             return (
               <div
@@ -185,7 +216,7 @@ const Carta1 = () => {
             "
             style={{ scrollbarWidth: "none" }}
           >
-            {FAVORITOS_PRODUCTS.map((product, index) => (
+            {productos.map((product, index) => (
               <div
                 key={product.id}
                 onClick={() => handleMobileTap(index)}
@@ -218,7 +249,7 @@ const Carta1 = () => {
 
           {/* Indicadores de posición — TODOS VISIBLES Y DINÁMICOS */}
           <div className="flex justify-center gap-1.5 mt-6">
-            {FAVORITOS_PRODUCTS.map((_, i) => (
+            {productos.map((_, i) => (
               <div
                 key={i}
                 className={`
