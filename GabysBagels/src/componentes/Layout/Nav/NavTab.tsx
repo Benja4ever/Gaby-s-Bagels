@@ -115,7 +115,7 @@ const NavTab = () => {
       <div className="hidden md:flex items-center w-full px-12 py-2">
 
         {/* LOGO */}
-        <div className="flex items-center md:w-[18%]">
+        <div className="flex items-center md:w-[4%]">
           <Link to="/">
             <img src={getLogo()} alt="Gaby's Bagels" className="h-12 w-auto object-contain" />
           </Link>

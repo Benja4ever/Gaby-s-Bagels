@@ -338,7 +338,7 @@ export default function Usuarios() {
               Esta acción es <span className="font-semibold text-red-600">irreversible</span>.
               El usuario desaparecerá de Firebase Auth y de Firestore.
             </p>
-            <p className="mb-4 text-sm font-semibold text-neutral-1">
+            <p className="mb-4 text-sm font-semibold text-secondary-1">
               {usuarioEliminar.nombres} {usuarioEliminar.apellido_1}
               <span className="block text-gray-500 font-normal">
                 {usuarioEliminar.correoPersonal}
@@ -354,7 +354,7 @@ export default function Usuarios() {
               </button>
               <button
                 onClick={() => handleEliminar(usuarioEliminar.uid)}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded font-semibold"
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-neutral-2 rounded font-semibold"
               >
                 Eliminar definitivamente
               </button>
