@@ -28,7 +28,10 @@ const LlevaloAcasa = () => {
         >
           <img
             src={llevatodo}
-            alt="Llévalo a casa"
+            alt="Bolsa con bagels y matcha de Gaby's Bagels para llevar a casa"
+            width={500}
+            height={500}
+            loading="lazy"
             className="w-[330px] md:w-[430px] lg:w-[500px] -ml-0 md:-ml-10 lg:-ml-16"
           />
         </motion.div>
@@ -58,24 +61,33 @@ const LlevaloAcasa = () => {
             {/* LOGO GLOVO */}
             <img
               src={glovo}
-              className="w-20 cursor-pointer hover:scale-110 transition duration-300"
-              alt="Glovo"
+              alt="Pedir en Glovo"
+              width={80}
+              height={80}
+              loading="lazy"
+              className="w-20 cursor-pointer hover:scale-110 transition-transform duration-300"
               onClick={goGlovo}
             />
 
             {/* LOGO UBER EATS */}
             <img
               src={uber}
-              className="w-20 cursor-pointer hover:scale-110 transition duration-300"
-              alt="Uber Eats"
+              alt="Pedir en Uber Eats"
+              width={80}
+              height={27}
+              loading="lazy"
+              className="w-20 cursor-pointer hover:scale-110 transition-transform duration-300"
               onClick={goUberEats}
             />
 
             {/* LOGO JUST EAT */}
             <img
               src={justeat}
-              className="w-20 cursor-pointer hover:scale-110 transition duration-300"
-              alt="Just Eat"
+              alt="Pedir en Just Eat"
+              width={80}
+              height={27}
+              loading="lazy"
+              className="w-20 cursor-pointer hover:scale-110 transition-transform duration-300"
               onClick={goJustEat}
             />
           </div>

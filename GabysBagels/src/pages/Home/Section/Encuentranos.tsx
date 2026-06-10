@@ -141,24 +141,33 @@ const Encuentranos = () => {
               {/* LOGO GLOVO */}
               <img
                 src={GLOVO_LOGO}
-                className="w-16 h-auto cursor-pointer hover:scale-110 active:scale-95 transition-all duration-300"
                 alt="Pedir en Glovo"
+                width={64}
+                height={64}
+                loading="lazy"
+                className="w-16 h-auto cursor-pointer hover:scale-110 active:scale-95 transition-transform duration-300"
                 onClick={goGlovo}
               />
 
               {/* LOGO UBER EATS */}
               <img
                 src={UBER_LOGO}
-                className="w-16 h-auto cursor-pointer hover:scale-110 active:scale-95 transition-all duration-300"
                 alt="Pedir en Uber Eats"
+                width={64}
+                height={22}
+                loading="lazy"
+                className="w-16 h-auto cursor-pointer hover:scale-110 active:scale-95 transition-transform duration-300"
                 onClick={goUberEats}
               />
 
               {/* LOGO JUST EAT */}
               <img
                 src={JUSTEAT_LOGO}
-                className="w-16 h-auto cursor-pointer hover:scale-110 active:scale-95 transition-all duration-300"
                 alt="Pedir en Just Eat"
+                width={64}
+                height={22}
+                loading="lazy"
+                className="w-16 h-auto cursor-pointer hover:scale-110 active:scale-95 transition-transform duration-300"
                 onClick={goJustEat}
               />
             </motion.div>

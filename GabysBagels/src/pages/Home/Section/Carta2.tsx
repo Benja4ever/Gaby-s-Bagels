@@ -127,7 +127,7 @@ const Carta2 = () => {
                   setActiveIndex(i);
                   startAutoplay();
                 }}
-                className={`h-1.5 rounded-full transition-all duration-300 ${activeIndex === i ? "w-6 bg-primary-1" : "w-2 bg-primary-1/30"}`}
+                className={`h-1.5 w-6 rounded-full bg-primary-1 origin-left transition-[transform,opacity] duration-300 ${activeIndex === i ? "scale-x-100 opacity-100" : "scale-x-[0.333] opacity-30"}`}
               />
             ))}
           </div>
@@ -236,7 +236,7 @@ const Carta2 = () => {
               {FAVORITOS_PRODUCTS.map((_, i) => (
                 <div 
                   key={i} 
-                  className={`h-1 rounded-full transition-all duration-300 ${activeIndex === i ? "w-5 bg-primary-1" : "w-2 bg-primary-1/25"}`}
+                  className={`h-1 w-5 rounded-full bg-primary-1 origin-left transition-[transform,opacity] duration-300 ${activeIndex === i ? "scale-x-100 opacity-100" : "scale-x-[0.4] opacity-25"}`}
                 />
               ))}
             </div>
