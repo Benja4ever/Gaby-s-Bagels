@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
+import imageCompression from "browser-image-compression";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { getDownloadURL, ref as storageRef, uploadBytes } from "firebase/storage";
 import { db, storage } from "../../../src/config/firebase";
@@ -70,22 +71,38 @@ const FavoritosEdicion: React.FC = () => {
     cargar();
   }, []);
 
-  // ─── Cambio de imagen ────────────────────────────────────────────────────────
+  // ─── Cambio de imagen (con compresión WebP automática) ──────────────────────
 
-  const handleImageChange = (
+  const handleImageChange = async (
     index: number,
     kind: "limpia" | "descripcion",
     e: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const blobUrl = URL.createObjectURL(file);
+
+    let archivoFinal: File = file;
+
+    try {
+      archivoFinal = await imageCompression(file, {
+        maxSizeMB:        0.4,
+        maxWidthOrHeight: 1920,
+        useWebWorker:     true,
+        fileType:         "image/webp",
+      });
+    } catch (err) {
+      console.error("[FavoritosEdicion] Error al comprimir imagen, usando original:", err);
+      // fallback: archivoFinal ya apunta al archivo original
+    }
+
+    const blobUrl = URL.createObjectURL(archivoFinal);
+
     setCards((prev) =>
       prev.map((c, i) => {
         if (i !== index) return c;
         return kind === "limpia"
-          ? { ...c, imagenLimpiaUrl: blobUrl,    imagenLimpiaFile: file }
-          : { ...c, imagenDescripcionUrl: blobUrl, imagenDescripcionFile: file };
+          ? { ...c, imagenLimpiaUrl: blobUrl,      imagenLimpiaFile: archivoFinal }
+          : { ...c, imagenDescripcionUrl: blobUrl,  imagenDescripcionFile: archivoFinal };
       }),
     );
   };

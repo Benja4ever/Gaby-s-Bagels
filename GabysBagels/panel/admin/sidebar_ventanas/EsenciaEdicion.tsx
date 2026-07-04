@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
+import imageCompression from "browser-image-compression";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "../../../src/config/firebase";
 
@@ -59,11 +60,25 @@ const EsenciaEdicion: React.FC = () => {
     cargarConfig();
   }, []);
 
-  // ─── Conversión a Base64 via FileReader ───────────────────────────────────
+  // ─── Conversión a Base64 via FileReader (con compresión WebP automática) ────
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    let archivoFinal: File = file;
+
+    try {
+      archivoFinal = await imageCompression(file, {
+        maxSizeMB:        0.4,
+        maxWidthOrHeight: 1920,
+        useWebWorker:     true,
+        fileType:         "image/webp",
+      });
+    } catch (err) {
+      console.error("[EsenciaEdicion] Error al comprimir imagen, usando original:", err);
+      // fallback: archivoFinal ya apunta al archivo original
+    }
 
     const reader = new FileReader();
     reader.onload = (ev) => {
@@ -71,7 +86,7 @@ const EsenciaEdicion: React.FC = () => {
       setImageBase64(result);
       setPreview(result);
     };
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(archivoFinal);
   };
 
   // ─── Gestión de párrafos ──────────────────────────────────────────────────

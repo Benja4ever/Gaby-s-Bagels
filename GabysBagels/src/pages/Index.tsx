@@ -3,8 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 
 // RUTAS DESDE PUBLIC
-const arco = "/assets/arcosin.png";
-const muneca = "/assets/muñecasin.png";
+const arco = "/assets/arcosin.webp";
+const muneca = "/assets/muñecasin.webp";
 
 const SPLASH_DURATION = 3000; // 3 segundos antes de empezar fade-out
 

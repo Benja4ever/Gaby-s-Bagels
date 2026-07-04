@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Icon } from "@iconify/react";
-import logoMarca from "../../../public/logos/sello1opuesto.png";
+import logoMarca from "../../../public/logos/sello1opuesto.webp";
 
 const Footer = () => {
   const legalLinks: { label: string; to?: string }[] = [
