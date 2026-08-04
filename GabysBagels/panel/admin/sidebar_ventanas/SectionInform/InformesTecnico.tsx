@@ -25,6 +25,9 @@ const formatFecha = (ts: Timestamp | null): string => {
   });
 };
 
+const esInformeManualOGuia = (titulo: string): boolean =>
+  /manual|guía|guia/i.test(titulo);
+
 // ─── Tipos ────────────────────────────────────────────────────────────────────
 
 interface Props {
@@ -33,6 +36,8 @@ interface Props {
   onActualizar:       () => void;
   seleccionados:      InformeSeleccionado[];
   onToggleSeleccion:  (id: string, storagePath: string) => void;
+  puedeEliminar?:     boolean;
+  filtrarSoloManuales?: boolean;
 }
 
 // ─── Componente ───────────────────────────────────────────────────────────────
@@ -41,6 +46,8 @@ const InformesTecnico: React.FC<Props> = ({
   filtro,
   seleccionados,
   onToggleSeleccion,
+  puedeEliminar = true,
+  filtrarSoloManuales = false,
 }) => {
   const [informes,   setInformes]   = useState<Informe[]>([]);
   const [cargando,   setCargando]   = useState(true);
@@ -93,13 +100,21 @@ const InformesTecnico: React.FC<Props> = ({
     }
   };
 
-  const informesFiltrados = filtro.trim()
-    ? informes.filter(
-        (i) =>
-          i.titulo.toLowerCase().includes(filtro.toLowerCase()) ||
-          (i.descripcion ?? "").toLowerCase().includes(filtro.toLowerCase()),
-      )
-    : informes;
+  const informesFiltrados = (() => {
+    let lista = filtro.trim()
+      ? informes.filter(
+          (i) =>
+            i.titulo.toLowerCase().includes(filtro.toLowerCase()) ||
+            (i.descripcion ?? "").toLowerCase().includes(filtro.toLowerCase()),
+        )
+      : informes;
+
+    if (filtrarSoloManuales) {
+      lista = lista.filter((i) => esInformeManualOGuia(i.titulo));
+    }
+
+    return lista;
+  })();
 
   const estaSeleccionado = (id: string) => seleccionados.some((s) => s.id === id);
 
@@ -126,7 +141,9 @@ const InformesTecnico: React.FC<Props> = ({
           <p className="parrafo text-secondary-2 text-sm">
             {filtro
               ? "No hay resultados para esa búsqueda."
-              : "No hay informes técnicos todavía."}
+              : filtrarSoloManuales
+                ? "No hay manuales o guías técnicas disponibles para tu rol."
+                : "No hay informes técnicos todavía."}
           </p>
         </div>
       ) : (
@@ -134,8 +151,9 @@ const InformesTecnico: React.FC<Props> = ({
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-[#F7D7C2] text-neutral-3">
-                {/* Columna de selección */}
-                <th className="w-10 px-4 py-3"></th>
+                {puedeEliminar && (
+                  <th className="w-10 px-4 py-3"></th>
+                )}
                 <th className="px-4 py-3 text-left titulo4 font-semibold">Título</th>
                 <th className="px-4 py-3 text-left titulo4 font-semibold hidden md:table-cell">Descripción</th>
                 <th className="px-4 py-3 text-left titulo4 font-semibold hidden sm:table-cell whitespace-nowrap">Fecha subida</th>
@@ -157,28 +175,30 @@ const InformesTecnico: React.FC<Props> = ({
                           : "bg-neutral-1/40"
                     } hover:bg-[#F7D7C2]/30`}
                   >
-                    {/* Checkbox circular */}
-                    <td className="w-10 px-4 py-3">
-                      <label className="cursor-pointer flex items-center justify-center">
-                        <input
-                          type="checkbox"
-                          checked={seleccionado}
-                          onChange={() => onToggleSeleccion(inf.id, inf.storagePath)}
-                          className="sr-only"
-                        />
-                        <span
-                          className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all duration-150 focus-within:ring-2 focus-within:ring-[#C03137]/30 ${
-                            seleccionado
-                              ? "bg-[#C03137] border-[#C03137]"
-                              : "border-neutral-300 bg-white"
-                          }`}
-                        >
-                          {seleccionado && (
-                            <Icon icon="hi2:check" width={9} className="text-white" />
-                          )}
-                        </span>
-                      </label>
-                    </td>
+                    {/* Checkbox circular — solo roles con permiso de borrado */}
+                    {puedeEliminar && (
+                      <td className="w-10 px-4 py-3">
+                        <label className="cursor-pointer flex items-center justify-center">
+                          <input
+                            type="checkbox"
+                            checked={seleccionado}
+                            onChange={() => onToggleSeleccion(inf.id, inf.storagePath)}
+                            className="sr-only"
+                          />
+                          <span
+                            className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all duration-150 focus-within:ring-2 focus-within:ring-[#C03137]/30 ${
+                              seleccionado
+                                ? "bg-[#C03137] border-[#C03137]"
+                                : "border-neutral-300 bg-white"
+                            }`}
+                          >
+                            {seleccionado && (
+                              <Icon icon="hi2:check" width={9} className="text-white" />
+                            )}
+                          </span>
+                        </label>
+                      </td>
+                    )}
 
                     <td className="px-4 py-3 parrafo text-neutral-3 font-medium max-w-[200px] truncate">
                       {inf.titulo}
@@ -204,15 +224,17 @@ const InformesTecnico: React.FC<Props> = ({
                           <Icon icon="mdi:file-pdf-box" width={14} />
                           Ver
                         </a>
-                        <button
-                          onClick={() => handleEliminar(inf)}
-                          disabled={eliminando === inf.id}
-                          className="cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 border border-neutral-3/20 text-neutral-3 hover:border-red-400 hover:text-red-500 titulo4 text-xs transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed rounded-none"
-                          title="Eliminar informe"
-                        >
-                          <Icon icon="hi2:trash" width={14} />
-                          {eliminando === inf.id ? "…" : "Borrar"}
-                        </button>
+                        {puedeEliminar && (
+                          <button
+                            onClick={() => handleEliminar(inf)}
+                            disabled={eliminando === inf.id}
+                            className="cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 border border-neutral-3/20 text-neutral-3 hover:border-red-400 hover:text-red-500 titulo4 text-xs transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed rounded-none"
+                            title="Eliminar informe"
+                          >
+                            <Icon icon="hi2:trash" width={14} />
+                            {eliminando === inf.id ? "…" : "Borrar"}
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>

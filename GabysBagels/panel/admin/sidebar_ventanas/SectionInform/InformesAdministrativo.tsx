@@ -32,6 +32,7 @@ interface Props {
   onActualizar:       () => void;
   seleccionados:      InformeSeleccionado[];
   onToggleSeleccion:  (id: string, storagePath: string) => void;
+  puedeEliminar?:     boolean;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -51,6 +52,7 @@ const InformesAdministrativo: React.FC<Props> = ({
   filtro,
   seleccionados,
   onToggleSeleccion,
+  puedeEliminar = true,
 }) => {
   const [informes,   setInformes]   = useState<Informe[]>([]);
   const [cargando,   setCargando]   = useState(true);
@@ -214,15 +216,17 @@ const InformesAdministrativo: React.FC<Props> = ({
                           <Icon icon="mdi:file-pdf-box" width={14} />
                           Ver
                         </a>
-                        <button
-                          onClick={() => handleEliminar(inf)}
-                          disabled={eliminando === inf.id}
-                          className="cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 border border-neutral-3/20 text-neutral-3 hover:border-red-400 hover:text-red-500 titulo4 text-xs transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed rounded-none"
-                          title="Eliminar informe"
-                        >
-                          <Icon icon="hi2:trash" width={14} />
-                          {eliminando === inf.id ? "…" : "Borrar"}
-                        </button>
+                        {puedeEliminar && (
+                          <button
+                            onClick={() => handleEliminar(inf)}
+                            disabled={eliminando === inf.id}
+                            className="cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 border border-neutral-3/20 text-neutral-3 hover:border-red-400 hover:text-red-500 titulo4 text-xs transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed rounded-none"
+                            title="Eliminar informe"
+                          >
+                            <Icon icon="hi2:trash" width={14} />
+                            {eliminando === inf.id ? "…" : "Borrar"}
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>

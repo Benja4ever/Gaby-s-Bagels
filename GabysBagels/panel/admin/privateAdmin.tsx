@@ -5,7 +5,7 @@ import type { UserRole } from '../../src/context/UserContext';
 
 // ─── Roles con acceso al panel de administración ──────────────────────────────
 
-const ADMIN_ROLES: UserRole[] = ['admin', 'superadmin', 'tecnico'];
+const ADMIN_ROLES: UserRole[] = ['admin', 'superadmin', 'tecnico', 'empleado'];
 
 interface Props {
   children: ReactNode;

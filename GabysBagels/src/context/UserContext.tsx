@@ -12,7 +12,7 @@ import { auth, db } from '../config/firebase';
 
 // ─── Tipos públicos ───────────────────────────────────────────────────────────
 
-export type UserRole = 'customer' | 'admin' | 'superadmin' | 'tecnico';
+export type UserRole = 'customer' | 'admin' | 'superadmin' | 'tecnico' | 'empleado';
 
 /** Refleja exactamente los campos del documento Firestore users/{uid} */
 export interface UserProfile {

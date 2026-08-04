@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
+import { Icon } from "@iconify/react";
+import { useUser } from "../../src/context/UserContext";
+import type { UserRole } from "../../src/context/UserContext";
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
 
@@ -10,7 +13,7 @@ interface SidebarAdminProps {
   isDrawer?: boolean;
 }
 
-type SeccionId = "usuarios" | "sitio-web" | "documentacion" | "operaciones";
+type SeccionId = "usuarios" | "sitio-web" | "documentacion" | "operaciones" | "empleados";
 
 // ─── Subcomponente: Chevron ───────────────────────────────────────────────────
 
@@ -32,28 +35,49 @@ const Chevron = ({ open }: { open: boolean }) => (
 // ─── Componente ───────────────────────────────────────────────────────────────
 
 const SidebarAdmin = ({ onClose, isDrawer = false }: SidebarAdminProps) => {
+  const { user } = useUser();
+  const rol: UserRole | undefined = user?.rol;
+
+  const esSuperadmin = rol === "superadmin";
+  const esTecnico    = rol === "tecnico";
+  const esAdmin      = rol === "admin";
+  const esEmpleado   = rol === "empleado";
+
   const activeClass = "bg-[#F4EFE4] text-[#050316]";
   const baseLink    = "block px-4 py-2 rounded hover:bg-[#F4EFE4] hover:text-[#050316] transition-colors duration-200 text-sm";
 
-  // Acordeón exclusivo: solo una sección abierta a la vez.
-  // En desktop (md:), las ul siempre son visibles vía `md:block`.
-  const [seccionAbierta, setSeccionAbierta] = useState<SeccionId | null>("usuarios");
+  const seccionInicial: SeccionId = esEmpleado ? "empleados" : "sitio-web";
+  const [seccionAbierta, setSeccionAbierta] = useState<SeccionId | null>(seccionInicial);
 
   const toggleSeccion = (id: SeccionId) => {
     setSeccionAbierta((prev) => (prev === id ? null : id));
   };
 
-  // Cierra el drawer al navegar en móvil (para links activos)
   const onNavClick = () => {
     if (isDrawer && onClose) onClose();
   };
 
-  // Links deshabilitados: solo previene navegación, no cierra drawer
   const handleDisabled = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
   };
 
-  // Cabecera de cada sección del acordeón
+  const restrictedLinkClass = `${baseLink} opacity-50 cursor-not-allowed hover:bg-transparent hover:text-white flex items-center gap-2`;
+
+  const RestrictedItem = ({ label }: { label: string }) => (
+    <a
+      href="#"
+      onClick={handleDisabled}
+      className={restrictedLinkClass}
+      aria-disabled="true"
+    >
+      <Icon icon="hi2:lock-closed" width={14} className="flex-shrink-0 text-white/60" />
+      <span className="flex-1">{label}</span>
+      <span className="text-[10px] uppercase tracking-wide text-white/40 hidden sm:inline">
+        Acceso Restringido
+      </span>
+    </a>
+  );
+
   const SeccionHeader = ({
     id,
     label,
@@ -74,8 +98,6 @@ const SidebarAdmin = ({ onClose, isDrawer = false }: SidebarAdminProps) => {
     </button>
   );
 
-  // Contenedor colapsable de items: oculto en móvil si no está abierto,
-  // siempre visible en desktop gracias a `md:block`.
   const ItemList = ({
     id,
     children,
@@ -92,10 +114,31 @@ const SidebarAdmin = ({ onClose, isDrawer = false }: SidebarAdminProps) => {
     </ul>
   );
 
+  const navLinkProps = (to: string, enabled = true) => ({
+    to,
+    onClick: enabled ? onNavClick : handleDisabled,
+    className: ({ isActive }: { isActive: boolean }) =>
+      isActive && enabled
+        ? `${baseLink} ${activeClass}`
+        : enabled
+          ? baseLink
+          : `${baseLink} opacity-50`,
+  });
+
+  const muestraModulosAdmin = !esEmpleado;
+  const muestraUsuarios     = muestraModulosAdmin;
+  const muestraSitioWeb     = muestraModulosAdmin && (esSuperadmin || esTecnico || esAdmin);
+  const muestraDocumentacion = muestraModulosAdmin && (esSuperadmin || esTecnico || esAdmin);
+  const muestraOperaciones  = muestraModulosAdmin && (esSuperadmin || esAdmin);
+
+  const usuariosBloqueado     = esTecnico || esAdmin;
+  const controlHorarioBloqueado = !esSuperadmin;
+  const auditoriaBloqueada    = esAdmin;
+  const auditoriaHabilitada   = esSuperadmin || esTecnico;
+
   return (
     <aside className="w-full bg-primary-1 text-white flex flex-col min-h-screen">
 
-      {/* Cabecera del drawer (solo visible en modo drawer móvil) */}
       {isDrawer && (
         <div className="flex items-center justify-between px-4 py-4 border-b border-white/20 flex-shrink-0">
           <span className="text-white text-sm font-bold uppercase tracking-wide">
@@ -125,168 +168,131 @@ const SidebarAdmin = ({ onClose, isDrawer = false }: SidebarAdminProps) => {
         </div>
       )}
 
-      {/* Navegación */}
       <nav className="flex-1 p-4 space-y-3 overflow-y-auto">
 
         {/* ── GESTIÓN DE USUARIOS ────────────────────────────────────────────── */}
-        <div>
-          <SeccionHeader id="usuarios" label="Gestión de Usuarios" />
-          <ItemList id="usuarios">
-            <li>
-              <NavLink
-                to="/admin/usuarios"
-                onClick={onNavClick}
-                className={({ isActive }) =>
-                  isActive ? `${baseLink} ${activeClass}` : baseLink
-                }
-              >
-                Usuarios y Permisos
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/admin/control-horario"
-                onClick={handleDisabled}
-                className={({ isActive }) =>
-                  isActive ? `${baseLink} ${activeClass}` : `${baseLink} opacity-50`
-                }
-              >
-                Control Horario / Horas
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/admin/auditoria"
-                onClick={handleDisabled}
-                className={({ isActive }) =>
-                  isActive ? `${baseLink} ${activeClass}` : `${baseLink} opacity-50`
-                }
-              >
-                Auditoría de Sistema
-              </NavLink>
-            </li>
-          </ItemList>
-        </div>
+        {muestraUsuarios && (
+          <div>
+            <SeccionHeader id="usuarios" label="Gestión de Usuarios" />
+            <ItemList id="usuarios">
+              <li>
+                {usuariosBloqueado ? (
+                  <RestrictedItem label="Usuarios y Permisos" />
+                ) : (
+                  <NavLink {...navLinkProps("/admin/usuarios")}>
+                    Usuarios y Permisos
+                  </NavLink>
+                )}
+              </li>
+              <li>
+                {controlHorarioBloqueado ? (
+                  <RestrictedItem label="Control Horario / Horas" />
+                ) : (
+                  <NavLink {...navLinkProps("/admin/control-horario", false)}>
+                    Control Horario / Horas
+                  </NavLink>
+                )}
+              </li>
+              <li>
+                {auditoriaBloqueada ? (
+                  <RestrictedItem label="Auditoría de Sistema" />
+                ) : (
+                  <NavLink {...navLinkProps("/admin/auditoria", auditoriaHabilitada)}>
+                    Auditoría de Sistema
+                  </NavLink>
+                )}
+              </li>
+            </ItemList>
+          </div>
+        )}
 
         {/* ── SITIO WEB ──────────────────────────────────────────────────────── */}
-        <div>
-          <SeccionHeader id="sitio-web" label="Sitio Web" />
-          <ItemList id="sitio-web">
-            <li>
-              <NavLink
-                to="/admin/sitio-web/header"
-                onClick={onNavClick}
-                className={({ isActive }) =>
-                  isActive ? `${baseLink} ${activeClass}` : baseLink
-                }
-              >
-                Edición del Header
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/admin/sitio-web/esencia"
-                onClick={onNavClick}
-                className={({ isActive }) =>
-                  isActive ? `${baseLink} ${activeClass}` : baseLink
-                }
-              >
-                Nuestra Esencia
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/admin/sitio-web/favoritos"
-                onClick={onNavClick}
-                className={({ isActive }) =>
-                  isActive ? `${baseLink} ${activeClass}` : baseLink
-                }
-              >
-                Carrusel de Favoritos
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/admin/sitio-web/sucursales"
-                onClick={onNavClick}
-                className={({ isActive }) =>
-                  isActive ? `${baseLink} ${activeClass}` : baseLink
-                }
-              >
-                Sucursales y Locales
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/admin/sitio-web/alergenos"
-                onClick={onNavClick}
-                className={({ isActive }) =>
-                  isActive ? `${baseLink} ${activeClass}` : baseLink
-                }
-              >
-                Documentos y Alérgenos
-              </NavLink>
-            </li>
-          </ItemList>
-        </div>
+        {muestraSitioWeb && (
+          <div>
+            <SeccionHeader id="sitio-web" label="Sitio Web" />
+            <ItemList id="sitio-web">
+              <li>
+                <NavLink {...navLinkProps("/admin/sitio-web/header")}>
+                  Edición del Header
+                </NavLink>
+              </li>
+              <li>
+                <NavLink {...navLinkProps("/admin/sitio-web/esencia")}>
+                  Nuestra Esencia
+                </NavLink>
+              </li>
+              <li>
+                <NavLink {...navLinkProps("/admin/sitio-web/favoritos")}>
+                  Carrusel de Favoritos
+                </NavLink>
+              </li>
+              <li>
+                <NavLink {...navLinkProps("/admin/sitio-web/sucursales")}>
+                  Sucursales y Locales
+                </NavLink>
+              </li>
+              <li>
+                <NavLink {...navLinkProps("/admin/sitio-web/alergenos")}>
+                  Documentos y Alérgenos
+                </NavLink>
+              </li>
+            </ItemList>
+          </div>
+        )}
 
         {/* ── DOCUMENTACIÓN INTERNA ──────────────────────────────────────────── */}
-        <div>
-          <SeccionHeader id="documentacion" label="Documentación Interna" />
-          <ItemList id="documentacion">
-            <li>
-              <NavLink
-                to="/admin/informes"
-                onClick={onNavClick}
-                className={({ isActive }) =>
-                  isActive ? `${baseLink} ${activeClass}` : baseLink
-                }
-              >
-                Informes Internos
-              </NavLink>
-            </li>
-          </ItemList>
-        </div>
+        {muestraDocumentacion && (
+          <div>
+            <SeccionHeader id="documentacion" label="Documentación Interna" />
+            <ItemList id="documentacion">
+              <li>
+                <NavLink {...navLinkProps("/admin/informes")}>
+                  Informes Internos
+                </NavLink>
+              </li>
+            </ItemList>
+          </div>
+        )}
 
         {/* ── OPERACIONES / NEGOCIO ──────────────────────────────────────────── */}
-        <div>
-          <SeccionHeader id="operaciones" label="Operaciones / Negocio" />
-          <ItemList id="operaciones">
-            <li>
-              <NavLink
-                to="/admin/operaciones/carta"
-                onClick={handleDisabled}
-                className={({ isActive }) =>
-                  isActive ? `${baseLink} ${activeClass}` : `${baseLink} opacity-50`
-                }
-              >
-                Menú Digital / La Carta
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/admin/operaciones/pedidos"
-                onClick={handleDisabled}
-                className={({ isActive }) =>
-                  isActive ? `${baseLink} ${activeClass}` : `${baseLink} opacity-50`
-                }
-              >
-                Gestión de Pedidos
-              </NavLink>
-            </li>
-            <li>
-              <NavLink
-                to="/admin/operaciones/inventario"
-                onClick={handleDisabled}
-                className={({ isActive }) =>
-                  isActive ? `${baseLink} ${activeClass}` : `${baseLink} opacity-50`
-                }
-              >
-                Inventario de Almacén
-              </NavLink>
-            </li>
-          </ItemList>
-        </div>
+        {muestraOperaciones && (
+          <div>
+            <SeccionHeader id="operaciones" label="Operaciones / Negocio" />
+            <ItemList id="operaciones">
+              <li>
+                <NavLink {...navLinkProps("/admin/operaciones/carta", false)}>
+                  Menú Digital / La Carta
+                </NavLink>
+              </li>
+              <li>
+                <NavLink {...navLinkProps("/admin/operaciones/pedidos", false)}>
+                  Gestión de Pedidos
+                </NavLink>
+              </li>
+              <li>
+                <NavLink {...navLinkProps("/admin/operaciones/inventario", false)}>
+                  Inventario de Almacén
+                </NavLink>
+              </li>
+            </ItemList>
+          </div>
+        )}
+
+        {/* ── ÁREA DE EMPLEADOS ──────────────────────────────────────────────── */}
+        {esEmpleado && (
+          <div>
+            <SeccionHeader id="empleados" label="Área de Empleados" />
+            <ItemList id="empleados">
+              <li>
+                <span className={`${baseLink} opacity-50 cursor-not-allowed flex items-center gap-2 hover:bg-transparent hover:text-white`}>
+                  <Icon icon="hi2:clock" width={14} className="flex-shrink-0 text-white/60" />
+                  <span>Fichaje y Tareas</span>
+                  <span className="text-[10px] text-white/40 ml-auto">(Habilitado próximamente)</span>
+                </span>
+              </li>
+            </ItemList>
+          </div>
+        )}
 
       </nav>
     </aside>

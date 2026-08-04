@@ -96,6 +96,10 @@ const HeaderHomeBagels = () => {
               src={slide.desktopUrl}
               alt=""
               aria-hidden="true"
+              width={1920}
+              height={1080}
+              loading={i === 0 ? "eager" : "lazy"}
+              fetchPriority={i === 0 ? "high" : "low"}
               className="hidden md:block w-full h-full object-cover"
             />
             {/* Imagen Mobile — oculta en desktop */}
@@ -103,6 +107,10 @@ const HeaderHomeBagels = () => {
               src={slide.mobileUrl}
               alt=""
               aria-hidden="true"
+              width={390}
+              height={844}
+              loading={i === 0 ? "eager" : "lazy"}
+              fetchPriority={i === 0 ? "high" : "low"}
               className="block md:hidden w-full h-full object-cover"
             />
           </motion.div>

@@ -17,7 +17,7 @@ const AUTH_ERRORS: Record<string, string> = {
   "auth/invalid-email": "El formato del correo electrónico no es válido.",
 };
 
-const ADMIN_ROLES: UserProfile["rol"][] = ["admin", "superadmin", "tecnico"];
+const ADMIN_ROLES: UserProfile["rol"][] = ["admin", "superadmin", "tecnico", "empleado"];
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -58,6 +58,12 @@ const Login = () => {
       const profile = snap.exists()
         ? (snap.data() as Omit<UserProfile, "uid">)
         : null;
+
+      if (profile && profile.isActive === false) {
+        setError(AUTH_ERRORS["auth/user-disabled"]);
+        return;
+      }
+
       const role = profile?.rol ?? "customer";
       const isFirstLogin = profile?.isFirstLogin ?? false;
 

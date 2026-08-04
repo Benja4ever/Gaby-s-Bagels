@@ -3,6 +3,7 @@ import { Icon } from "@iconify/react";
 import { deleteDoc, doc } from "firebase/firestore";
 import { deleteObject, ref as storageRef } from "firebase/storage";
 import { db, storage } from "../../../src/config/firebase";
+import { useUser } from "../../../src/context/UserContext";
 import InformesAdministrativo from "./SectionInform/InformesAdministrativo";
 import InformesTecnico from "./SectionInform/InformesTecnico";
 import ModalInformes from "./SectionInform/ModalInformes";
@@ -17,6 +18,15 @@ export interface InformeSeleccionado {
 // ─── Componente ───────────────────────────────────────────────────────────────
 
 export default function Informes() {
+  const { user } = useUser();
+  const rol = user?.rol;
+
+  const puedeVerInformes =
+    rol === "superadmin" || rol === "admin" || rol === "tecnico";
+  const puedeEliminarTecnico = rol === "superadmin" || rol === "tecnico";
+  const esAdmin = rol === "admin";
+  const puedeEliminarMasivo = rol === "superadmin" || rol === "tecnico" || esAdmin;
+
   const [filtro,              setFiltro]              = useState("");
   const [actualizar,          setActualizar]          = useState(false);
   const [mostrarModal,        setMostrarModal]        = useState(false);
@@ -75,6 +85,17 @@ export default function Informes() {
     setErrorMasivo(null);
   };
 
+  if (!puedeVerInformes) {
+    return (
+      <div className="w-full max-w-3xl mx-auto px-4 py-16 flex flex-col items-center justify-center text-center gap-4">
+        <Icon icon="hi2:lock-closed" width={40} className="text-neutral-3/30" />
+        <p className="parrafo text-secondary-2 text-sm leading-relaxed max-w-md">
+          Acceso restringido. Este módulo no está disponible para tu rol.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full max-w-5xl mx-auto px-4 py-8 flex flex-col gap-8">
 
@@ -122,8 +143,8 @@ export default function Informes() {
         {/* Botones de acción */}
         <div className="flex items-center gap-2">
 
-          {/* Eliminar seleccionados — aparece solo si hay selección */}
-          {seleccionados.length > 0 && (
+          {/* Eliminar seleccionados — solo roles con permiso de borrado */}
+          {puedeEliminarMasivo && seleccionados.length > 0 && (
             <button
               onClick={() => setMostrarConfirm(true)}
               className="cursor-pointer flex items-center gap-2 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white titulo4 text-sm transition-colors duration-200 rounded-none whitespace-nowrap"
@@ -152,6 +173,7 @@ export default function Informes() {
         onActualizar={manejarActualizar}
         seleccionados={seleccionados}
         onToggleSeleccion={toggleSeleccion}
+        puedeEliminar={puedeEliminarMasivo}
       />
       <InformesTecnico
         filtro={filtro}
@@ -159,11 +181,14 @@ export default function Informes() {
         onActualizar={manejarActualizar}
         seleccionados={seleccionados}
         onToggleSeleccion={toggleSeleccion}
+        puedeEliminar={puedeEliminarTecnico}
+        filtrarSoloManuales={esAdmin}
       />
 
       {/* Modal de subida */}
       {mostrarModal && (
         <ModalInformes
+          categoriaFija={esAdmin ? "administrativo" : undefined}
           onClose={() => setMostrarModal(false)}
           onGuardado={() => {
             setMostrarModal(false);

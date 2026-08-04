@@ -42,7 +42,7 @@ export default function Usuarios() {
   const [usuarios,        setUsuarios]        = useState<Usuario[]>([]);
   const [busqueda,        setBusqueda]        = useState("");
   const [filtroRol,       setFiltroRol]       = useState<"todos" | Rol>("todos");
-  const [filtroEstado,    setFiltroEstado]    = useState<FiltroEstado>("activos");
+  const [filtroEstado,    setFiltroEstado]    = useState<FiltroEstado>("todos");
 
   const [loading,         setLoading]         = useState(true);
   const [errorMsg,        setErrorMsg]        = useState<string | null>(null);
@@ -136,14 +136,23 @@ export default function Usuarios() {
     toast("Usuario actualizado correctamente");
   };
 
-  // ─── Permisos ────────────────────────────────────────────────────────────
+  // ─── Permisos (RGPD: datos personales solo para Dirección / Superadmin) ──
 
-  const puedeGestionar = user?.rol === "superadmin";
+  const rol = user?.rol;
+  const puedeCompilar = rol === "superadmin" || rol === "tecnico";
+  const accesoRestringido =
+    rol === "tecnico" || rol === "admin" || !puedeCompilar;
 
-  if (!puedeGestionar) {
+  if (accesoRestringido) {
     return (
-      <div className="p-6 text-red-600">
-        Acceso denegado. Solo superadministradores.
+      <div className="w-full max-w-3xl mx-auto px-4 py-16 flex flex-col items-center justify-center text-center gap-4">
+        <div className="w-14 h-14 rounded-full bg-neutral-3/5 flex items-center justify-center">
+          <FaUser className="text-neutral-3/40 text-2xl" />
+        </div>
+        <p className="parrafo text-secondary-2 text-sm leading-relaxed max-w-md">
+          Acceso restringido. Módulo exclusivo para la gestión de personal de la
+          Dirección (Superadmin).
+        </p>
       </div>
     );
   }
@@ -186,7 +195,7 @@ export default function Usuarios() {
             <option value="superadmin">Superadministradores</option>
             <option value="admin">Administradoras</option>
             <option value="tecnico">Técnicos</option>
-            <option value="empleado">Empleados</option>
+            <option value="empleado" disabled>Empleados (no disponible)</option>
           </select>
 
           <select
@@ -230,21 +239,23 @@ export default function Usuarios() {
             </thead>
 
             <tbody>
-              {listaFiltrada.map((u) => (
+              {listaFiltrada.map((u) => {
+                const celdaInactiva = !u.isActive ? "text-secondary-2" : "";
+                return (
                 <tr key={u.uid} className="odd:bg-gray-100 even:bg-white">
                   <td className="px-4 py-2 font-mono text-xs">{u.uid.slice(-4)}</td>
 
-                  <td className="px-4 py-2 flex items-center gap-2">
+                  <td className={`px-4 py-2 flex items-center gap-2 ${celdaInactiva}`}>
                     <FaUser className="text-[#C03137]" />
                     {u.nombres}
                   </td>
 
-                  <td className="px-4 py-2">{u.apellido_1}</td>
-                  <td className="px-4 py-2">{u.apellido_2 || "—"}</td>
-                  <td className="px-4 py-2">{u.correoPersonal}</td>
-                  <td className="px-4 py-2">{u.telefono || "—"}</td>
+                  <td className={`px-4 py-2 ${celdaInactiva}`}>{u.apellido_1}</td>
+                  <td className={`px-4 py-2 ${celdaInactiva}`}>{u.apellido_2 || "—"}</td>
+                  <td className={`px-4 py-2 ${celdaInactiva}`}>{u.correoPersonal}</td>
+                  <td className={`px-4 py-2 ${celdaInactiva}`}>{u.telefono || "—"}</td>
                   <td className="px-4 py-2 capitalize">{u.rol}</td>
-                  <td className="px-4 py-2">{u.dni || "—"}</td>
+                  <td className={`px-4 py-2 ${celdaInactiva}`}>{u.dni || "—"}</td>
 
                   <td className="px-4 py-2">
                     <span
@@ -276,7 +287,7 @@ export default function Usuarios() {
                         className={
                           u.isActive
                             ? "text-amber-500 hover:text-amber-700"
-                            : "text-green-600 hover:text-green-800"
+                            : "text-red-600 hover:text-red-800"
                         }
                       >
                         <FaPowerOff />
@@ -293,7 +304,8 @@ export default function Usuarios() {
                     </div>
                   </td>
                 </tr>
-              ))}
+              );
+              })}
 
               {!loading && listaFiltrada.length === 0 && (
                 <tr>

@@ -12,16 +12,18 @@ type TipoInforme = "administrativo" | "tecnico";
 interface ModalInformesProps {
   onClose: () => void;
   onGuardado: () => void;
+  /** Si se define, bloquea el selector de categoría en ese valor */
+  categoriaFija?: TipoInforme;
 }
 
 // ─── Componente ───────────────────────────────────────────────────────────────
 
-const ModalInformes: React.FC<ModalInformesProps> = ({ onClose, onGuardado }) => {
+const ModalInformes: React.FC<ModalInformesProps> = ({ onClose, onGuardado, categoriaFija }) => {
   const { user } = useUser();
 
   const [titulo,      setTitulo]      = useState("");
   const [descripcion, setDescripcion] = useState("");
-  const [tipo,        setTipo]        = useState<TipoInforme>("administrativo");
+  const [tipo,        setTipo]        = useState<TipoInforme>(categoriaFija ?? "administrativo");
   const [archivo,     setArchivo]     = useState<File | null>(null);
   const [guardando,   setGuardando]   = useState(false);
   const [errorMsg,    setErrorMsg]    = useState<string | null>(null);
@@ -56,7 +58,8 @@ const ModalInformes: React.FC<ModalInformesProps> = ({ onClose, onGuardado }) =>
 
     try {
       const ts          = Date.now();
-      const storagePath = `informes/${tipo}/${ts}_${archivo!.name}`;
+      const tipoFinal     = categoriaFija ?? tipo;
+      const storagePath = `informes/${tipoFinal}/${ts}_${archivo!.name}`;
       const sRef        = storageRef(storage, storagePath);
 
       await uploadBytes(sRef, archivo!, { contentType: "application/pdf" });
@@ -65,7 +68,7 @@ const ModalInformes: React.FC<ModalInformesProps> = ({ onClose, onGuardado }) =>
       await addDoc(collection(db, "informes"), {
         titulo:        titulo.trim(),
         descripcion:   descripcion.trim(),
-        tipo,
+        tipo:          tipoFinal,
         pdfUrl,
         storagePath,
         nombreArchivo: archivo!.name,
@@ -136,13 +139,21 @@ const ModalInformes: React.FC<ModalInformesProps> = ({ onClose, onGuardado }) =>
               Categoría <span className="text-[#C03137]">*</span>
             </span>
             <select
-              value={tipo}
+              value={categoriaFija ?? tipo}
               onChange={(e) => setTipo(e.target.value as TipoInforme)}
-              className="cursor-pointer w-full px-3 py-2 border border-neutral-3/20 rounded-none bg-white parrafo text-sm focus:outline-none focus:border-[#C03137] transition-colors"
+              disabled={Boolean(categoriaFija)}
+              className={`w-full px-3 py-2 border border-neutral-3/20 rounded-none bg-white parrafo text-sm focus:outline-none focus:border-[#C03137] transition-colors ${
+                categoriaFija ? "opacity-60 cursor-not-allowed" : "cursor-pointer"
+              }`}
             >
               <option value="administrativo">Administrativo</option>
               <option value="tecnico">Técnico</option>
             </select>
+            {categoriaFija && (
+              <span className="parrafo text-secondary-2 text-xs">
+                Tu rol solo permite subir informes administrativos.
+              </span>
+            )}
           </label>
 
           {/* Archivo PDF */}
