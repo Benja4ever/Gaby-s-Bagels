@@ -86,6 +86,43 @@ const Footer = () => {
         </div>
       </div>
 
+      {/* === SUBVENCIÓN COMUNIDAD DE MADRID / FSE+ === */}
+      <div className="w-full mb-6">
+        <p className="max-w-[80%] mx-auto parrafo text-xs sm:text-[13px] text-neutral-1 text-center leading-relaxed mb-4">
+          Hemos incorporado a dos personas jóvenes con contrato indefinido dentro del Programa para el fomento de la contratación de la Comunidad de Madrid (Línea 2: Contratación estable de personas jóvenes), con la ayuda financiera de la Unión Europea a través del Fondo Social Europeo Plus (FSE+). Cofinanciado por la Unión Europea.
+        </p>
+
+        {/* Franja blanca de ancho completo con los 4 logos */}
+        <div className="w-full bg-neutral-2 px-6 py-6">
+          <div className="max-w-[80%] mx-auto flex flex-col md:flex-row items-center justify-center md:justify-between gap-8 md:gap-6">
+            {/* 1. Unión Europea (primero y no más pequeño que los demás) */}
+            <img
+              src="/assets/footer/GABY1.webp"
+              alt="Cofinanciado por la Unión Europea"
+              className="h-14 sm:h-16 md:h-20 lg:h-24 w-auto object-contain"
+            />
+            {/* 2. Ministerio / SEPE */}
+            <img
+              src="/assets/footer/GABY2.webp"
+              alt="Ministerio de Trabajo y Economía Social - SEPE"
+              className="h-16 sm:h-20 md:h-24 lg:h-28 w-auto object-contain"
+            />
+            {/* 3. Fondos Europeos */}
+            <img
+              src="/assets/footer/GABY3.webp"
+              alt="Fondos Europeos"
+              className="h-12 sm:h-14 md:h-16 lg:h-20 w-auto object-contain"
+            />
+            {/* 4. Comunidad de Madrid */}
+            <img
+              src="/assets/footer/GABY4.webp"
+              alt="Comunidad de Madrid - Consejería de Economía, Hacienda y Empleo"
+              className="h-14 sm:h-16 md:h-20 lg:h-24 w-auto object-contain"
+            />
+          </div>
+        </div>
+      </div>
+
       {/* CONTENEDOR INFERIOR — COPYRIGHT */}
       <div className="max-w-[80%] mx-auto pb-8">
         <div className="w-full border-t border-neutral-1/60 mb-4" />
